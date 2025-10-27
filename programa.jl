@@ -1,20 +1,19 @@
 using Plots
 
-function simular_orbita()
-    # Constantes físicas
+function orbita_eliptica()
+    # Constantes
     G = 6.67430e-11
     M_sol = 1.989e30
-    M_terra = 5.972e24
     UA = 1.496e11
 
     # Condições iniciais
-    r0 = [UA, 0.0]
-    v0 = [0.0, 29.78e3]
-    dt = 60.0 * 60.0
-    t_total = 365.25 * 24 * 60 * 60
+    r0 = [UA, 0.0]        # posição inicial
+    v0 = [0.0, 27e3]      # velocidade inicial reduzida → elipse
+    dt = 60.0 * 60.0      # passo de 1 hora
+    t_total = 2 * 365.25 * 24 * 60 * 60  # 2 anos
     passos = Int(t_total / dt)
 
-    # Função da aceleração gravitacional
+    # Função da aceleração
     function aceleracao(r)
         dist = sqrt(r[1]^2 + r[2]^2)
         return -G * M_sol / dist^3 .* r
@@ -26,7 +25,7 @@ function simular_orbita()
     trajetoria = zeros(passos, 2)
     trajetoria[1, :] = r'
 
-    # Loop principal
+    # Integração (método de Verlet)
     for i in 2:passos
         a = aceleracao(r)
         r_novo = r .+ v .* dt .+ 0.5 .* a .* dt^2
@@ -39,10 +38,9 @@ function simular_orbita()
     # Plot
     plot(trajetoria[:,1] ./ UA, trajetoria[:,2] ./ UA,
         xlabel="x (UA)", ylabel="y (UA)",
-        title="Órbita da Terra ao redor do Sol",
+        title="Órbita Elíptica da Terra ao redor do Sol",
         aspect_ratio=1, legend=false)
     scatter!([0], [0], color=:yellow, marker=:star5, label="Sol")
 end
 
-# Executa a função
-simular_orbita()
+orbita_eliptica()
